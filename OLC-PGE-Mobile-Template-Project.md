@@ -28,45 +28,81 @@ public:
 
 ## Entry points
 
+There are two **entry points** for Android and iOS respectfully. in order to maintain cross platform compatibility the entry points for both operating systems are different, as both Operation Systems work completely different. 
+
+The good news is once you have your entry point setup correctly, as detailed below, everything after this is the same for both Operating Systems. 
+
+_We like to keep things super simple here at the One Lone Coder Community_
+
+
+***
 **Android:**
+
+* `#if defined (__ANDROID__)` _**Complier Talk**_ Tells the complier to use this block of code to for Android Devices
 
 ```C++
 #if defined (__ANDROID__)
-/**
-* This is the main entry point of a native application that is using
-* android_native_app_glue.  It runs in its own thread, with its own
-* event loop for receiving input events and doing other things.
-* This is now what drives the engine, the thread is controlled from the OS
+/*
+* Code stuff
 */
+
+#endif //__ANDROID__
+```
+
+* `void Android_main()` this is the main entry point of a native application
+* It runs in its own thread, with its own event loop for receiving input events and doing other things.
+* This is now what drives the engine, the thread is controlled from the OS
+
+```C++
 void android_main(struct android_app* initialstate) {
+/*
+* Code stuff
+*/
+}
+```
 
-    /*
-        initalstate allows you to make some more edits
-        to your app before the PGE Engine starts
-        Recommended just to leave it at its defaults
-        but change it at your own risk
-        to access the Android/iOS directly in your code
-        android_app* pMyAndroid = this->pOsEngine.app;;
+* `struct android_app* initialstate` initalstate allows you to make some more edits to your app before the PGE Engine starts
+* Recommended just to leave it at its defaults, but change it at your own risk
+* to access the Android directly in your code `android_app* pMyAndroid = this->pOsEngine.app;`
 
-    */
+```C++
+void android_main(struct android_app* initialstate) {
+/*
+* initialstate stuff
+* <TODO> : Create a section for explaining intialstate
+*/
+}
+
+```
+* `PGE_Mobile demo` class instantiation, starts up the PGE Engine
+* `demo.Construct(1280, 720, 2, 2, true, false, false);`  Note it is best to use HD(1280, 720, ? X ? pixel, Fullscreen = true) the engine can scale this best for all screen sizes, without affecting performance... well it will have a very small affect, it will depend on your pixel size. **Note: cohesion is currently not working.**
+* `demo.Start();` Start the application
+
+```C++
+ PGE_Mobile demo;
+ demo.Construct(1280, 720, 2, 2, true, false, false);
+ demo.Start(); // Lets get the party started
+```
+
+* **Example:**
+```C++
+#if defined (__ANDROID__)
+
+void android_main(struct android_app* initialstate) {
 
     PGE_Mobile demo;
 
-    /*
-        Note it is best to use HD(1280, 720, ? X ? pixel, Fullscreen = true) the engine can scale this best for all screen sizes,
-        without affecting performance... well it will have a very small affect, it will depend on your pixel size
-        Note: cohesion is currently not working
-    */
     demo.Construct(1280, 720, 2, 2, true, false, false);
 
     demo.Start(); // Lets get the party started
-
 
 }
 
 #endif
 
 ``` 
+
+***
 
 **iOS**
 ```C++
