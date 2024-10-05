@@ -104,50 +104,68 @@ void android_main(struct android_app* initialstate) {
 
 ***
 
-**iOS**
+**iOS:**
+
+* `#if defined (__APPLE__)` _**Complier Talk**_ Tells the complier to use this block of code to for APPLE **iOS** Devices
+
+```C++
+#if defined (__APPLE__)
+/*
+* Code stuff
+*/
+
+#endif //__APPLE__
+```
+
+* `int ios_main(IOSNativeApp* pIOSNatvieApp)` The is the entry point from the iOS Objective C, called during the start-up of your application
+* Use the objects defined in IOSNativeApp to pass data to the Objective C
+* By Default you must at minimum pass the game construct vars, pIOSNatvieApp->SetPGEConstruct
+* iOS runs in its own threads, with its own event loop for receiving input events and doing other things.
+* This is now what drives the engine, the thread is controlled from the OS
+
+```C++
+int ios_main(IOSNativeApp* pIOSNatvieApp) {
+/*
+* Code Stuff
+*/
+}
+
+```
+* `int ios_main(IOSNativeApp* pIOSNatvieApp)` pIOSNatvieApp allows access to the OS App options
+* The iOS will instance your app differently to how Android does it
+* In the iOS it will automatically create the required classes and pointers to get the PGE up and running successfully.
+* **IMPORTANT:** You must set your class name to PGE_Mobile (see above) always for iOS
+* Don't worry it will not conflict with any other apps that use the same base class name of PGE_Mobile
+* To access the iOS directly in your code `auto* pMyApple = this->pOsEngine.app;`
+
+```C++
+int ios_main(IOSNativeApp* pIOSNatvieApp) {
+/*
+* pIOSNatvieApp-> <TODO> Create section explaining options
+*/
+}
+
+```
+
+* `pIOSNatvieApp->SetPGEConstruct(0, 0, 2, 2, true, true, false);` Note it is best to use HD(0, 0, ? X ? pixel, Fullscreen = true) the engine can scale this best for all screen sizes, without affecting performance... well it will have a very small affect, it will depend on your pixel size **Note: cohesion is currently not working.**
+* `return EXIT_SUCCESS;` You must return EXIT_SUCCESS in order to tell the iOS to start up the engine, you can return EXIT_FAILURE, error codes etc will stop the startup of the engine and the app will exit gracefully
+
+```C++
+pIOSNatvieApp->SetPGEConstruct(0, 0, 2, 2, true, true, false);
+return EXIT_SUCCESS;
+```
+
+
+
+* **Example:**
 ```C++
 
 #if defined(__APPLE__)
 
-/*
-* The is the calling point from the iOS Objective C, called during the startup of your application
-* Use the objects definded in IOSNativeApp to pass data to the Objective C
-* By Default you must at minmum pass the game construct vars, pIOSNatvieApp->SetPGEConstruct
-*
-* iOS runs in its own threads, with its own
-* event loop for receiving input events and doing other things.
-* This is now what drives the engine, the thread is controlled from the OS
-*/
 int ios_main(IOSNativeApp* pIOSNatvieApp)
 {
-    // The iOS will instance your app differnetly to how Android does it
-    // In the iOS it will automatically create the required classes and pointers
-    // to get the PGE up and running successfull.
-
-    // IMPORTANT: You must set your class name to PGE_Mobile (see above) always for iOS
-    // Don't worry it will not conflict with any other apps that use the same base class name of PGE_Mobile
-    // I got your back
-
-    // Finally just like the Android you can access any avialble OS options using pIOSNatvieApp
-    // Please note options will NOT be the same across both platforms
-    // It is best to use the build in functions for File handling, Mouse/Touch events, Key events, Joypad etc
-
-    //
-    // To access the iOS directly in your code
-    // auto* pMyApple = this->pOsEngine.app;
-    //
-
-    /*
-        Note it is best to use HD(0, 0, ? X ? pixel, Fullscreen = true) the engine can scale this best for all screen sizes,
-        without affecting performance... well it will have a very small affect, it will depend on your pixel size
-        Note: cohesion is currently not working
-        Note: It is best to set maintain_aspect_ratio to false, Fullscreen to true and use the olcPGEX_TransformView.h to manage your world-view
-        in short iOS does not want to play nice, the screen ratios and renta displays make maintaining a full screen with aspect radio a pain to manage
-    */
+    
     pIOSNatvieApp->SetPGEConstruct(0, 0, 2, 2, true, true, false);
-
-
-    // We now need to return SUCCESS or FAILURE to get the party stated!!!!
     return EXIT_SUCCESS;
 }
 
@@ -155,15 +173,8 @@ int ios_main(IOSNativeApp* pIOSNatvieApp)
 
 ```
 
+***
+
 
 **Please Note**: Although this is considered to be the main entry point, under the hood it is not, the main entry point comes from the phone OS and is used to start up all the threads, memory, smart pointers etc in order for the PGE Engine to start up. The reason we state that main.cpp is the main entry point is to allow cross compatibility with the OLC PGE 2.0 engine for Windows, MAC, Linux, PlayStation and the list goes on. 
 
-### test 1
-
-## olcPixelGameEngine_Mobile.cpp
-
-### test 2
-
-## see2noen.cpp
-
-### test 3
