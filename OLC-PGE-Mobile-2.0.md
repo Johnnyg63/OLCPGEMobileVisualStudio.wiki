@@ -6,13 +6,26 @@ Each function and method within the `olcPixelGameEngine_Mobile.cpp` will have a 
 ## `main.cpp`
 This is the main entry point for any application that uses 'olcPixelGameEngine_Mobile.cpp'. It is from this class you start and create all our your amazing PGE mobile games. 
 
-### Header:
+### Headers:
+To get our OLC PGE Engine up and running on both Android & iOS we need a few headers and some `#define`. These work together to allow you to just development your application/game using the amazing PGE 2.0 and C++ without having to handle all complicitly under the hood to get your code to work smoothly on both operating systems.
+
+_We like to keep things super simple here at the One Lone Coder Community_ so this is all done and dusted for you :)
+
+* `pch.h` Pre-Complied Header, this is used to setup and complied required headers, makes comply times faster, and helps us to ensure the correct sub headers for Android & iOS are complied and ready for you to use. **NOTE** the iOS `pch.h` file is handled within the Objective C 
+* `#include "../_ProjectName_/pch.h"` the **_ProjectName_** is auto generated, do not change, well you can, but I wouldn't ;) 
+* `#if defined (__ANDROID__)` _**Complier Talk**_ Tells the complier to use this block of code to for Android Devices
+
+```C++
+#if defined (__ANDROID__)
+
+#include "../<ProjectName>/pch.h"
+
+#endif //__ANDROID__
+```
 
 
 ### Class
 To ensure proper cross platform support between Android and iOS it is recommended to keep the class name as PGE_Mobile, This will ensure the iOS can launch the engine correctly, if you change it make the required changes in <TODO: Link> GameViewController.mm in the iOS app to suit.
-
-In order for the 
 
 ```C++
 class PGE_Mobile : public olc::PixelGameEngine {
