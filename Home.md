@@ -1,7 +1,13 @@
 # Welcome to the Pixel Game Engine 2.0 Mobile Edition
 ![Pixel Game Engine 2.0 Mobile GIF](https://github.com/Johnnyg63/OLCPGEMobile_Xcode/assets/96908304/6545fc21-d300-42d2-99ea-428980669fd4)
 
-The _**OLC Pixel Game Engine Mobile Edition**_ is a feature-rich fork of the original [OLC Pixel Game Engine](https://github.com/OneLoneCoder/olcPixelGameEngine) 
+The _**OLC Pixel Game Engine Mobile Edition**_ is a feature-rich fork of the original [OLC Pixel Game Engine](https://github.com/OneLoneCoder/olcPixelGameEngine) and has all the same amazing functionality as the original, but allows your PGE 2.0 games to be ran on Android and iOS.
+
+***
+_To learn how to create games, what the Pixel Game Engine can do for you, Tutorials and functionality of the Pixel Game Engine please visit the [OLC Pixel Game Engine WiKi](https://github.com/OneLoneCoder/olcPixelGameEngine/wiki)_
+***
+
+This WiKi is focus on the Pixel Game Engine 2.0 Mobile Edition specific functionalities, known issues, and how to?
 
 * **Community Interest:**
    * The mobile edition has garnered attention from programmers who want to create games for Android and iOS platforms
