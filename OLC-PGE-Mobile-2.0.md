@@ -93,6 +93,11 @@ _We like to keep things super simple here at the One Lone Coder Community_ so th
 ### Class
 To ensure proper cross platform support between Android and iOS it is recommended to keep the class name as PGE_Mobile, This will ensure the iOS can launch the engine correctly, if you change it make the required changes in <TODO: Link> GameViewController.mm in the iOS app to suit.
 
+* `class PGE_Mobile : public olc::PixelGameEngine` creates an instance of our game class with a public interface of olc::PixelGameEngine, in short gives us access to all the cool and wonderful functionalities of the Pixel Game Engine 
+
+* `PGE_Mobile() { ... }` Class constructor. **NOTE** Never load an image/object from the constructor, always use `OnUserCreate()` (TODO: Add link to why this can break on iOS)
+* `sAppName = "Android/iOS Demo";` Stores the name of your game / application
+
 ```C++
 class PGE_Mobile : public olc::PixelGameEngine {
 
@@ -101,6 +106,32 @@ public:
     PGE_Mobile() {
         sAppName = "Android/iOS Demo";
     }
+
+    bool OnUserCreate() override {
+         // Load images, objects, sounds etc etc
+    }
+
+    bool OnUserUpdate(float fElapsedTime) override {
+        // Execute Game Logic fires once a frame
+        return true;
+    }
+
+    bool OnUserDestroy() override {
+        // Fires when the app is about to be destroyed
+        return true;
+    }
+
+    void OnSaveStateRequested() override() override {
+        // Fires when the app is about to be destroyed
+        
+    }
+
+   void OnRestoreStateRequested() override {
+        // Fires when the app is about to be destroyed
+        
+    }
+
+
 
 }
 ```
