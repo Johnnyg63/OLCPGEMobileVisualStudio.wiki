@@ -64,7 +64,9 @@ _We like to keep things super simple here at the One Lone Coder Community_ so th
 * `#define OLC_PGE_APPLICATION` _**Complier Talk**_ Tells the complier to use the olcPixelGameEngine.h as a header-only library, where the header both declares and also defines the bodies of the methods.
 * `#define OLC_IMAGE_STB` _**Complier Talk**_ Tells the complier to use `STBImage.h` for image processing, we need to use this over `libpng.h` as it supports SIMD/NEON, otherwise, as stated above, things would be too slow.
 * Nearly every mobile device today use ARM/ARM64, except of course for the Intel Atom used in most Chrome Books and some Tablets
-* `#include "olcPixelGameEngine_Mobile.h"` **IMPORTANT:** we must include `olcPixelGameEngine_Mobile.h` not `olcPixelGameEngine.h` , the mobile edition ; althought contains the same functionality; is very different under the hood, both engines work very differently. 
+* `#include "olcPixelGameEngine_Mobile.h"` **IMPORTANT:** we must include `olcPixelGameEngine_Mobile.h` not `olcPixelGameEngine.h` , the mobile edition ; althought contains the same functionality; is very different under the hood. 
+* The OLC PGE 2.0 Mobile only supports Android and iOS only. 
+* **NOTE** OLC PGE 2.0 Mobile has support for iOS Apps downloaded from the Apple Store to a MAC only.
 
 ```C++
 #define OLC_PGE_APPLICATION
