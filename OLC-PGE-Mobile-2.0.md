@@ -4,8 +4,6 @@ This wiki gives a full overview of every function and method used in the OLC PGE
 [Definitions](https://github.com/Johnnyg63/OLCPGEMobileVisualStudio/wiki/Definitions)
 
 
-
-
 TODO : Each function and method within the `olcPixelGameEngine_Mobile.cpp` will have a link back to this page, so that the developer can access more information on what the function/method does. <TODO> Add more verbiage
 
 ## `main.cpp`
