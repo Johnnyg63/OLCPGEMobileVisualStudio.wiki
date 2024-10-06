@@ -13,8 +13,11 @@ This wiki gives a full overview of every function and method used in the OLC PGE
 | .c | C file extension to denote a C file than contains C code only |
 | .cpp | C++ file extension to denote a C++ file than contains both C & C++ code |
 | .hpp | C++ file extension to denote that this file both contains C Header code and C++ code |
+| SIMD | Single Instruction Multiple Data for x86/64 Architecture |
+| NEON | Single Instruction Multiple Data for ARM/ARM64 Architecture |
 
-Each function and method within the `olcPixelGameEngine_Mobile.cpp` will have a link back to this page, so that the developer can access more information on what the function/method does. <TODO> Add more verbiage
+
+TODO : Each function and method within the `olcPixelGameEngine_Mobile.cpp` will have a link back to this page, so that the developer can access more information on what the function/method does. <TODO> Add more verbiage
 
 ## `main.cpp`
 This is the main entry point for any application that uses 'olcPixelGameEngine_Mobile.cpp'. It is from this class you start and create all our your amazing PGE mobile games. 
@@ -47,6 +50,15 @@ _We like to keep things super simple here at the One Lone Coder Community_ so th
 #include <memory>
 
 #endif
+```
+
+* `#define STBI_NO_SIMD` _**Complier Talk**_ Tells the complier not to use SIMD. **This is commented out by default.**
+* SIMD/NEON greatly improves the speed of your game
+* **NOTE** Mobile devices CPU/GPU are very weak compared to their big sisters in Computers. SIMD/NEON technology is used to greatly reduce this gap.
+
+```C++
+//#define STBI_NO_SIMD // Removes SIMD Support
+// SIMD greatly improves the speed of your game
 ```
 
 ### Class
