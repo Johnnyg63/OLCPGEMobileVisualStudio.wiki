@@ -1,6 +1,19 @@
 # Overview
 This wiki gives a full overview of every function and method used in the OLC PGE Mobile 2.0.
 
+## Definitions
+| Acronym | Definition |
+| ------------- |:-------------|
+| OLC      | One Lone Coder | 
+| PGE      | Pixel Game Engine |  
+| TODO | I am working on it |
+| OS | Operating System, Such as Microsoft Windows, Apple MAC, Linux, Google Android |
+| iOS | Apple Operating System for iPhone & iPad devices |
+| .h | C file extension to denote a header file |
+| .c | C file extension to denote a C file than contains C code only |
+| .cpp | C++ file extension to denote a C++ file than contains both C & C++ code |
+| .hpp | C++ file extension to denote that this file both contains C Header code and C++ code |
+
 Each function and method within the `olcPixelGameEngine_Mobile.cpp` will have a link back to this page, so that the developer can access more information on what the function/method does. <TODO> Add more verbiage
 
 ## `main.cpp`
@@ -23,6 +36,18 @@ _We like to keep things super simple here at the One Lone Coder Community_ so th
 #endif //__ANDROID__
 ```
 
+* `#if defined (__APPLE__)` _**Complier Talk**_ Tells the complier to use this block of code to for APPLE **iOS** Devices
+* `ios_native_app_glue.h` the is a GLUE <TODO Wiki Link> interface between the PGE Mobile 2.0 and the iOS application. 
+* `#include <memory>` there are a few Smart Pointers needed to get thing running and linking, therefore we include the `memory.h` here
+
+```C++
+#if defined (__APPLE__)
+
+#include "ios_native_app_glue.h"
+#include <memory>
+
+#endif
+```
 
 ### Class
 To ensure proper cross platform support between Android and iOS it is recommended to keep the class name as PGE_Mobile, This will ensure the iOS can launch the engine correctly, if you change it make the required changes in <TODO: Link> GameViewController.mm in the iOS app to suit.
