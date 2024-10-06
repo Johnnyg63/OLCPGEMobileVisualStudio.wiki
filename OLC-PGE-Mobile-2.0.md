@@ -41,15 +41,15 @@ _We like to keep things super simple here at the One Lone Coder Community_ so th
 * SIMD (SSE2) is enabled by default for all x86/64 CPUs, and is auto disabled when an ARM/ARM64 CPU is detected
 * `#define STBI_NO_SIMD` _**Complier Talk**_ Tells the complier not to use SIMD. **This is commented out by default.**
 * SIMD/NEON greatly improves the speed of your game
-* **NOTE** Mobile devices CPU/GPU are very weak compared to their big sisters in Computers. SIMD/NEON technology is used to greatly reduce this gap.
+* **NOTE** Mobile devices CPU/GPU are very weak compared to their big sisters in computers. SIMD/NEON technology is used to greatly reduce this gap.
 
 ```C++
 //#define STBI_NO_SIMD // Removes SIMD Support
 // SIMD greatly improves the speed of your game
 ```
 
-* `#if defined(__arm__)||(__aarch64__)` _**Complier Talk**_ Tells the complier not to use this block of code when an ARM or ARM64 CPU is detected
-* `#define STBI_NEON` for ARM/ARM64, _**Complier Talk**_  Tells the complier to use use Advance SIMD NEON when loading and exeuting images.
+* `#if defined(__arm__)||(__aarch64__)` _**Complier Talk**_ Tells the complier to use this block of code when an ARM or ARM64 CPU is detected
+* `#define STBI_NEON` for ARM/ARM64, _**Complier Talk**_  Tells the complier to use use Advance SIMD NEON when loading and processing images.
 * Nearly every mobile device today use ARM/ARM64, except of course for the Intel Atom used in most Chrome Books and some Tablets
 * **NOTE** Mobile devices CPU/GPU are very weak compared to their big sisters in Computers. SIMD/NEON technology is used to greatly reduce this gap.
 
@@ -74,6 +74,19 @@ _We like to keep things super simple here at the One Lone Coder Community_ so th
 #include "olcPixelGameEngine_Mobile.h"
 ```
 
+* `#define OLC_PGEX_MINIAUDIO` _**Complier Talk**_ Tells the complier to use OLC PEGX Mini Audio for sounds
+* Checkout  [OLC PGEX MiniAudio](https://github.com/Moros1138/olcPGEX_MiniAudio) Thanks [Moro1138](https://github.com/Moros1138) 
+
+```C++
+#define OLC_PGEX_MINIAUDIO
+#include "olcPGEX_MiniAudio.h"  // Checkout https://github.com/Moros1138/olcPGEX_MiniAudio Thanks Moros1138
+```
+
+* `#include <fstream>` Used for saving the SaveState to a file, see <TODO> add link to _OnSaveStateRequested_
+
+```C++
+#include <fstream> // Used for saving the SaveState to a file
+```
 
 ***
 
