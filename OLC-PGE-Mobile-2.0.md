@@ -15,6 +15,11 @@ This wiki gives a full overview of every function and method used in the OLC PGE
 | .hpp | C++ file extension to denote that this file both contains C Header code and C++ code |
 | SIMD | Single Instruction Multiple Data for x86/64 Architecture |
 | NEON | Single Instruction Multiple Data for ARM/ARM64 Architecture |
+| SSE2 | TODO |
+| SSE4.1 | TODO |
+| AVX | TODO |
+| AVX2 | TODO |
+
 
 
 TODO : Each function and method within the `olcPixelGameEngine_Mobile.cpp` will have a link back to this page, so that the developer can access more information on what the function/method does. <TODO> Add more verbiage
@@ -51,7 +56,7 @@ _We like to keep things super simple here at the One Lone Coder Community_ so th
 
 #endif
 ```
-
+* SIMD is enabled by default for all x86/64 CPUs, and is auto disabled when an ARM/ARM64 CPU is detected
 * `#define STBI_NO_SIMD` _**Complier Talk**_ Tells the complier not to use SIMD. **This is commented out by default.**
 * SIMD/NEON greatly improves the speed of your game
 * **NOTE** Mobile devices CPU/GPU are very weak compared to their big sisters in Computers. SIMD/NEON technology is used to greatly reduce this gap.
@@ -60,6 +65,24 @@ _We like to keep things super simple here at the One Lone Coder Community_ so th
 //#define STBI_NO_SIMD // Removes SIMD Support
 // SIMD greatly improves the speed of your game
 ```
+
+* `#if defined(__arm__)||(__aarch64__)` _**Complier Talk**_ Tells the complier not to use this block of code when an ARM or ARM64 CPU is detected
+* `#define STBI_NEON` for ARM/ARM64, _**Complier Talk**_  Teels the complier to use use Advance SIMD NEON when loading and exeuting images.
+* Nearly every mobile device today use ARM/ARM64, except of course for the Intel Atom used in most Chrome Books and some Tablets
+* **NOTE** Mobile devices CPU/GPU are very weak compared to their big sisters in Computers. SIMD/NEON technology is used to greatly reduce this gap.
+
+```C++
+#if defined(__arm__)||(__aarch64__)
+
+// Use Advance SIMD NEON when loading images for STB Default is SSE2 (x86)
+#define STBI_NEON
+
+#endif
+```
+
+
+
+***
 
 ### Class
 To ensure proper cross platform support between Android and iOS it is recommended to keep the class name as PGE_Mobile, This will ensure the iOS can launch the engine correctly, if you change it make the required changes in <TODO: Link> GameViewController.mm in the iOS app to suit.
@@ -76,7 +99,10 @@ public:
 }
 ```
 
-## Entry points
+
+***
+
+### Entry points
 
 There are two **entry points** for Android and iOS respectfully. in order to maintain cross platform compatibility the entry points for both operating systems are different, as both Operation Systems work completely different. 
 
