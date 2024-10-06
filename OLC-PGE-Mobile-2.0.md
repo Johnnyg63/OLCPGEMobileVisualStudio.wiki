@@ -97,6 +97,25 @@ To ensure proper cross platform support between Android and iOS it is recommende
 
 * `PGE_Mobile() { ... }` Class constructor. **NOTE** Never load an image/object from the constructor, always use `OnUserCreate()` (TODO: Add link to why this can break on iOS)
 * `sAppName = "Android/iOS Demo";` Stores the name of your game / application
+* For information on `OnUserCreate()` , `OnUserUpdated()` and `OnUserDestroy()` please see the [OLC PGE 2.0 wiki](https://github.com/OneLoneCoder/olcPixelGameEngine/wiki) as these are standard PGE 2.0 methods
+
+* `void OnSaveStateRequested() override` fires when your application as lost focus and might be destoryed. i.e. An incoming phone call, Text Message, An Alert, anything where the user has moved away from your application.
+   * The `void OnDestory() override` maybe not always fire, as it depends on the current actions of the user. However once the `void OnDestory() override` is fired it means the OS is about to destroy your application. It is important you save what details you need.
+   * `void OnSaveStateRequested() override` will always be the last method fired, i.e. it will always fire after an OnUserDestory() if requested from the OS.
+   * You have limited time to save your game state, save only important information i.e. Player Location, Game Level etc. Do not try to store any memory objects, like Smart Points, Vectors etc, as once an application is destroyed all memory associated with the application is also destroyed.
+* `void OnRestoreStateRequested() override {` fires when your application loads.
+   * Fires when your application loads regardless if the application was destroyed previously.
+   * Fires when your application regains focus, i.e. after an incoming call, text message etc
+   * Fires before the `OnUserCreate()` 
+   * Use this method to reload your game state
+* `void OnLowMemoryWarning() override { , fires when the OS detects it is low on memory
+   * This method is fired on all currently active applications
+   * Use this method to clean up any unused, leftover or not needed memory (Sprites, Decals, vectors)
+   * Use this method to clear any vectors or blocks of memory that can be reloaded later
+   * Use this method to save memory to a file
+   * If the OS cannot gain back enough memory from its applications it will force close these applications
+   * Please follow the steps above to ensure your application is not force closed
+   * **BTW** Most Application Developers never implement this method, and then wonder why their app is closed at random, don't be one them please!
 
 ```C++
 class PGE_Mobile : public olc::PixelGameEngine {
@@ -121,13 +140,18 @@ public:
         return true;
     }
 
-    void OnSaveStateRequested() override() override {
+    void OnSaveStateRequested() override {
         // Fires when the app is about to be destroyed
         
     }
 
    void OnRestoreStateRequested() override {
-        // Fires when the app is about to be destroyed
+        // Fires when the app is restored
+        
+    }
+
+    void OnLowMemoryWarning() override {
+        // Fires when the OS is low on memory, reduce your memory usage or risk your app been closed
         
     }
 
