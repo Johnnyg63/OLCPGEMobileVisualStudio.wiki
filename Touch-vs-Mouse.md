@@ -24,10 +24,10 @@ The good news is, a single touch event, `olc::GetTouch()` , can be likened to a 
 
 However that is where the likeness ends.
 
-To use Touch Events in the OLOC PGE 2.0 Mobile simple execute `olc::GetTouch()` or `olc::GetTouchPos()` commands. You can also select which touch by passing the index of that touch, i.e.  `olc::GetTouch(1)` or `olc::GetTouchPos(1)` .
+To use Touch Events in the OLOC PGE 2.0 Mobile simply execute `olc::GetTouch()` or `olc::GetTouchPos()` commands. You can also select which touch by passing the index of that touch, i.e.  `olc::GetTouch(1)` or `olc::GetTouchPos(1)` .
 
 
-Always keep in mind that touch events do not maintain state.
+**_Always keep in mind that touch events do not maintain state._**
 
 ### For Example
 * If a user places 1 finger on the screen:
