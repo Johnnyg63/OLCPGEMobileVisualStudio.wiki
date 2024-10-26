@@ -5,14 +5,6 @@ _To learn how to create games, what the Pixel Game Engine can do for you, Tutori
 The below links all redirect to the Master OLC Pixel Game Engine and are here just for reference:
 
 ##  How to:
-* Getting Started
-  * [Overview](https://github.com/OneLoneCoder/olcPixelGameEngine/wiki/Overview)
-  * [olc::PixelGameEngine 1.xx](https://github.com/OneLoneCoder/olcPixelGameEngine/wiki/olc%3A%3APixelGameEngine-1.xx)
-  * [olc::PixelGameEngine 2.xx](https://github.com/OneLoneCoder/olcPixelGameEngine/wiki/olc%3A%3APixelGameEngine-2.xx)
-  * [System Requirements](https://github.com/OneLoneCoder/olcPixelGameEngine/wiki/System-Requirements)
-  * [Licencing](https://github.com/OneLoneCoder/olcPixelGameEngine/wiki/Licencing)
-  * [Hello World](https://github.com/OneLoneCoder/olcPixelGameEngine/wiki/Hello-World)
-  * [Multiple File Projects](https://github.com/OneLoneCoder/olcPixelGameEngine/wiki/Multiple-File-Projects)
 
 * Learn By Example - BreakOut Clone
   * [TUTORIAL - Drawing Pixels](https://github.com/OneLoneCoder/olcPixelGameEngine/wiki/TUTORIAL---Drawing-Pixels)
