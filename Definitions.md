@@ -12,7 +12,7 @@
 | .hpp | C++ file extension to denote that this file both contains C Header code and C++ code |
 | SIMD | Single Instruction Multiple Data for x86/64 Architecture |
 | NEON | Single Instruction Multiple Data for ARM/ARM64 Architecture |
-| SSE2 | TODO |
-| SSE4.1 | TODO |
-| AVX | TODO |
-| AVX2 | TODO |
+| SSE2 | Streaming SIMD Extensions Version 2|
+| SSE4.2 | Streaming SIMD Extensions Version 4.2 |
+| AVX | Advanced Vector Extensions |
+| AVX2 | Advanced Vector Extensions Version 2|
