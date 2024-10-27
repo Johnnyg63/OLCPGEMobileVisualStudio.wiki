@@ -116,7 +116,7 @@ if (GetTouch().bHeld && GetTouch(1).bHeld)
 	fStartPanX = fMouseX;
 	fStartPanY = fMouseY;
 ``` 
-* We could also use some Geometry to work out the center (centre USA) point to ensure a very accurate movement
+* We could also use some Geometry to work out the centre (center USA) point to ensure a very accurate movement
 ```c++
 olc::vi2d GetCenterPoint(olc::vi2d vPos1, olc::vi2d vPos2)
 {
@@ -131,10 +131,83 @@ olc::vi2d GetCenterPoint(int x1, int y1, int x2, int y2)
 	return cPoint;
 }
 ```
+* Now lets work out the zooming factor
+* In short all we are doing is checking if the **Rate of Change** is increasing or decrease beyond the minimum Change Rate.
+  * If the rate of change is more than the allow minimum change rate, do something. Its stops the screen from zooming when the user just wants to pan it
 
+``` c++
+// Lets calcutate the zoom factor
+// Get the time changed
+m_CurrentTime = std::chrono::system_clock::now();
+std::chrono::duration<float> fduration = m_CurrentTime - m_StartTime;
 
+float fdurationTime = fduration.count();
 
+// Get the current distance
+fCurrentDistance = GetDistanceBetweenPoints(GetTouchPos(), GetTouchPos(1));
 
+// Get the change in distance
+fChangeDistance = fCurrentDistance - fStartDistance;
+
+// Check if we have met the min distance, and some time has passed
+if (std::abs(fChangeDistance) >= fMinDistance && fdurationTime > 0)
+{
+	// Now we need to check if we are zooming in or out
+	if (fChangeDistance > fLastDistance)
+	{
+		// Zooming out
+		fScaleX *= (0.999f - fElapsedTime);
+		fScaleY *= (0.999f - fElapsedTime);
+
+	}
+	if (fChangeDistance < fLastDistance)
+	{
+		fScaleX *= (1.001f + fElapsedTime);
+		fScaleY *= (1.001f + fElapsedTime);
+	}
+
+}
+
+fLastDistance = fChangeDistance;
+```
+
+* Finally we also use Geometry to work out other cool stuff like: Angles in both 2D and 3D
+   * Please see Javidx9 Geometry 2D PGEX for more information
+
+```c++
+float GetAngleDegress(int x1, int y1, int x2, int y2)
+{
+	float angleRadians = GetAngleRadians(x1, y1, x2, y2);
+	return angleRadians * 180 / 3.14159f;
+}
+
+float GetAngleRadians(int x1, int y1, int x2, int y2)
+{
+	float deltaY = float(y2 - y1);
+	float deltaX = float(x2 - x1);
+
+	return atan2f(deltaY, deltaX);
+}
+
+float GetAngleDegressXYZ(olc::vi2d vPosX, olc::vi2d vPosY, olc::vi2d vPosZ)
+{
+	float alpha = GetAngleRadiansXYZ(vPosX, vPosY, vPosZ);
+	return (alpha * 180. / 3.14159f + 0.5f);
+}
+
+float GetAngleRadiansXYZ(olc::vi2d vPosX, olc::vi2d vPosY, olc::vi2d vPosZ)
+{
+	olc::vi2d xy = { vPosY.x - vPosX.x, vPosY.y - vPosX.y };
+	olc::vi2d zy = { vPosY.x - vPosZ.x, vPosY.y - vPosZ.y };
+
+	float dot = (xy.x * zy.x + xy.y * zy.y); // dot product
+	float cross = (xy.x * zy.y - xy.y * zy.x); // cross product
+
+	return atan2(cross, dot);
+
+}
+```
+***
 
 ### Pan and Zooming:
 To make life easier for you, we have incorporated the touch Panning & Zooming into the [olcPGEX_TransformedView.h](https://github.com/Johnnyg63/OLCPGEMobileVisualStudio/blob/master/Extensions/olcPGEX_TransformedView.h) extension for you. 
