@@ -41,5 +41,27 @@ To use Touch Events in the OLOC PGE 2.0 Mobile simply execute `olc::GetTouch()` 
 * This means you can never rely on the state of your touch events and must code them without state
 * i.e. Touch Event 0, could now become Touch Event 1 or Touch Event 2 becomes 1, **there is no state**
 
+## How do you develop for Touch Events?
+The best place to start is to download and play with the [Pan and Zoom Demo](https://github.com/Johnnyg63/OLCPGEMobileVisualStudio/blob/master/Demos/PanAndZoomDemo.cpp)
+
+This demo will give you a good oversight of how touch differs from mouse events and the power touch can bring to your game.
+
+### Panning example:
+```c++
+// For panning, we need to capture the screen location when the user starts to pan...
+if (GetTouch(1).bPressed && GetTouch().bHeld)
+{
+    fStartPanX = fMouseX;
+    fStartPanY = fMouseY;
+
+    // Let get out zoom params ready
+    m_StartTime = std::chrono::system_clock::now();
+    m_CurrentTime = m_StartTime;
+    fStartDistance = GetDistanceBetweenPoints(GetTouchPos(), GetTouchPos(1));
+    fCurrentDistance = fStartDistance;
+    fChangeDistance = 0.0f;
+    fLastDistance = 0.0f;
+}
+```
 
 
