@@ -41,13 +41,51 @@ To use Touch Events in the OLOC PGE 2.0 Mobile simply execute `olc::GetTouch()` 
 * This means you can never rely on the state of your touch events and must code them without state
 * i.e. Touch Event 0, could now become Touch Event 1 or Touch Event 2 becomes 1, **there is no state**
 
+***
+_**Note:** For OLC PGE 2.0 Mobile we leave the OS (Android/iOS) decide the order (index) of touch points. The OS developers have a team of people of who have the data and research to what the use is probably trying to do, and provide the best probably of which touch point is which._
+***
+
 ## How do you develop for Touch Events?
 The best place to start is to download and play with the [Pan and Zoom Demo](https://github.com/Johnnyg63/OLCPGEMobileVisualStudio/blob/master/Demos/PanAndZoomDemo.cpp)
 
 This demo will give you a good oversight of how touch differs from mouse events and the power touch can bring to your game.
 
-### Panning example:
+### Touch Gestures:
+* When we want to control panning, we need two touch points to be set, as stated earlier the OS will work out which touch points are 0, 1, 2.
+* Here we are detecting that the user has added a new Touch Point
 ```c++
+if (GetTouch(1).bPressed && GetTouch().bHeld){...}
+```
+* We do not know yet if the user will be panning, zooming, swiping etc. 
+* As touch points do not maintain state we need to temp store the current location 
+``` c++
+    fStartPanX = fMouseX;
+    fStartPanY = fMouseY;
+```
+* We now need to manage the **Rate of Change**
+``` c++
+    m_StartTime = std::chrono::system_clock::now();
+    m_CurrentTime = m_StartTime;
+```
+
+* Net we use some Geometry to work out the distance between to two points
+```c++
+fStartDistance = GetDistanceBetweenPoints(GetTouchPos(), GetTouchPos(1));
+
+float GetDistanceBetweenPoints(float x1, float y1, float x2, float y2)
+{
+    return std::sqrtf(std::powf((x2 - x1), 2) + std::powf((y2 - y1), 2));
+}
+```
+
+* Finally we setup some variables needed for later
+```c++
+    fCurrentDistance = fStartDistance;
+    fChangeDistance = 0.0f;
+    fLastDistance = 0.0f;
+```
+
+``` c++
 // For panning, we need to capture the screen location when the user starts to pan...
 if (GetTouch(1).bPressed && GetTouch().bHeld)
 {
