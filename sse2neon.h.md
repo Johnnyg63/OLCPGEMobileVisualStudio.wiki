@@ -12,5 +12,10 @@ Single instruction, multiple data (SIMD) is a type of [parallel processing](http
 # What is NEON [wikipedia](https://en.wikipedia.org/wiki/ARM_architecture_family#Advanced_SIMD_(Neon))
 The Advanced SIMD extension (also known as Neon or "MPE" Media Processing Engine) is a combined 64- and [128-bit](https://en.wikipedia.org/wiki/128-bit_computing) SIMD instruction set that provides standardised acceleration for media and signal processing applications.
 
+**_In short but SIMD and NEON are the same thing but use different syntax_**
+
+
+Therefore we use a header file that can reinterpcast our SIMD syntax to neon, this header file is `sse2neon.h`
+
 
 
