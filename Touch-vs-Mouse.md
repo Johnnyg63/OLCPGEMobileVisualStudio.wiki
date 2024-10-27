@@ -106,7 +106,7 @@ if (GetTouch(1).bPressed && GetTouch().bHeld)
 
 
 ### Pan and Zooming:
-To make like easier for you, we have incorporated the touch Panning & Zooming into the [olcPGEX_TransformedView.h](https://github.com/Johnnyg63/OLCPGEMobileVisualStudio/blob/master/Extensions/olcPGEX_TransformedView.h) extension for you. 
+To make life easier for you, we have incorporated the touch Panning & Zooming into the [olcPGEX_TransformedView.h](https://github.com/Johnnyg63/OLCPGEMobileVisualStudio/blob/master/Extensions/olcPGEX_TransformedView.h) extension for you. 
 However if you like to learn more on how this works, again please download and play with the [Pan and Zoom Demo](https://github.com/Johnnyg63/OLCPGEMobileVisualStudio/blob/master/Demos/PanAndZoomDemo.cpp)
 
 
