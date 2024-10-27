@@ -26,7 +26,7 @@ How this circuit is created and how it works is out of scope for this document. 
 Javidx9 ([OneLoneCoder.com](https://community.onelonecoder.com/) creator) has an amazing video that clearly explains how SIMD & Intrinsic Functions works [here](https://youtu.be/x9Scb5Mku1g).
 
 
-There are multiple versions of SIMD (see [Later Versions](https://en.wikipedia.org/wiki/Streaming_SIMD_Extensions)) , we are only interested in 3 types [SSE4](https://en.wikipedia.org/wiki/SSE4), [AVX2](https://en.wikipedia.org/wiki/Advanced_Vector_Extensions#Advanced_Vector_Extensions_2) and [AXV 512](https://en.wikipedia.org/wiki/Advanced_Vector_Extensions#AVX-512); as these are the instruction sets implemented in the PGE (Pixel Game Engine).
+There are multiple versions of SIMD (see [Later Versions](https://en.wikipedia.org/wiki/Streaming_SIMD_Extensions)) , we are only interested in [SSE4](https://en.wikipedia.org/wiki/SSE4), as this is the instruction sets implemented in the PGE 2.0 Mobile.
 
 **Finally: You do not need to understand how intrinsic functions work, nor understand the code to be able to use the new SIMD instructions sets. it is all build in and hidden away withing the OLC PGE 2.0 Mobile Engine and will automatically apply SIMD against your graphic code. **
 
