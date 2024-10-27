@@ -172,7 +172,7 @@ fLastDistance = fChangeDistance;
 ```
 
 * Finally we also use Geometry to work out other cool stuff like: Angles in both 2D and 3D
-   * Please see Javidx9 Geometry 2D PGEX for more information
+   * Please see [Javidx9 Video](https://www.youtube.com/watch?v=QZFH7yrJ4H4) about [Geometry 2D](https://github.com/OneLoneCoder/olcUTIL_Geometry2D) for more information
 
 ```c++
 float GetAngleDegress(int x1, int y1, int x2, int y2)
