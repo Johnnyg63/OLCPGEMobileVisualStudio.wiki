@@ -17,6 +17,23 @@ The Advanced SIMD extension (also known as Neon or "MPE" Media Processing Engine
 Therefore we use a header file that can reinterpcast our SIMD syntax to neon, this header file is `sse2neon.h`
 ***
 
+## SIMD:
+SIMD stands for Single Instruction Multiple Data; it is a hardware circuitry embedded into the CPU (Central Processing Unit). This complex circuit allows for the same instruction to be executed across multiple APU’s (Arithmetic Processing Unit, also known as MPU Maths Processing Unit).
+
+How this circuit is created and how it works is out of scope for this document. All we need to know is we access and execute SIMD instructions using [Intrinsic Functions](https://en.wikipedia.org/wiki/Intrinsic_function) .
+
+
+Javidx9 ([OneLoneCoder.com](https://community.onelonecoder.com/) creator) has an amazing video that clearly explains how SIMD & Intrinsic Functions works [here](https://youtu.be/x9Scb5Mku1g).
+
+
+There are multiple versions of SIMD (see [Later Versions](https://en.wikipedia.org/wiki/Streaming_SIMD_Extensions)) , we are only interested in 3 types [SSE4](https://en.wikipedia.org/wiki/SSE4), [AVX2](https://en.wikipedia.org/wiki/Advanced_Vector_Extensions#Advanced_Vector_Extensions_2) and [AXV 512](https://en.wikipedia.org/wiki/Advanced_Vector_Extensions#AVX-512); as these are the instruction sets implemented in the PGE (Pixel Game Engine).
+
+**Finally: You do not need to understand how intrinsic functions work, nor understand the code to be able to use the new SIMD instructions sets. it is all build in and hidden away withing the OLC PGE 2.0 Mobile Engine and will automatically apply SIMD against your graphic code. **
+
+***
+_**All the speed none of the headache**_ 
+
+***
 
 
 
