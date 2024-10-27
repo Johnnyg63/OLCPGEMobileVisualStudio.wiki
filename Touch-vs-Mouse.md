@@ -101,8 +101,39 @@ if (GetTouch(1).bPressed && GetTouch().bHeld)
     fLastDistance = 0.0f;
 }
 
-
 ```
+* Now that we have everything setup, lets handle the panning and zooming
+* The panning is simple, we just enable Panning movement when both `(GetTouch().bHeld && GetTouch(1).bHeld)` are set
+```c++
+// ...as the mouse moves, the screen location changes. Convert this screen
+// coordinate change into world coordinates to implement the pan. Simples.
+if (GetTouch().bHeld && GetTouch(1).bHeld)
+{
+	fOffsetX -= (fMouseX - fStartPanX) / fScaleX;
+	fOffsetY -= (fMouseY - fStartPanY) / fScaleY;
+
+	// Start "new" pan for next epoch
+	fStartPanX = fMouseX;
+	fStartPanY = fMouseY;
+``` 
+* We could also use some Geometry to work out the center (centre USA) point to ensure a very accurate movement
+```c++
+olc::vi2d GetCenterPoint(olc::vi2d vPos1, olc::vi2d vPos2)
+{
+	return GetCenterPoint(vPos1.x, vPos1.y, vPos2.x, vPos2.y);
+}
+
+olc::vi2d GetCenterPoint(int x1, int y1, int x2, int y2)
+{
+	olc::vi2d cPoint;
+	cPoint.x = (x1 + x2) / 2;
+	cPoint.y = (y1 + y2) / 2;
+	return cPoint;
+}
+```
+
+
+
 
 
 ### Pan and Zooming:
