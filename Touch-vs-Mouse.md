@@ -84,7 +84,7 @@ float GetDistanceBetweenPoints(float x1, float y1, float x2, float y2)
     fChangeDistance = 0.0f;
     fLastDistance = 0.0f;
 ```
-
+### Example:
 ``` c++
 // For panning, we need to capture the screen location when the user starts to pan...
 if (GetTouch(1).bPressed && GetTouch().bHeld)
@@ -100,6 +100,94 @@ if (GetTouch(1).bPressed && GetTouch().bHeld)
     fChangeDistance = 0.0f;
     fLastDistance = 0.0f;
 }
+
+
 ```
 
 
+### Pan and Zooming:
+To make like easier for you, we have incorporated the touch Panning & Zooming into the [olcPGEX_TransformedView.h](https://github.com/Johnnyg63/OLCPGEMobileVisualStudio/blob/master/Extensions/olcPGEX_TransformedView.h) extension for you. 
+However if you like to learn more on how this works, again please download and play with the [Pan and Zoom Demo](https://github.com/Johnnyg63/OLCPGEMobileVisualStudio/blob/master/Demos/PanAndZoomDemo.cpp)
+
+
+The below code is from the [olcPGEX_TransformedView.h](https://github.com/Johnnyg63/OLCPGEMobileVisualStudio/blob/master/Extensions/olcPGEX_TransformedView.h) 
+
+
+
+```c++
+void TransformedView::HandlePanAndZoomTouch(const float fZoomRate, const bool bPan, const bool bZoom)
+{
+	const auto& vTouch = pge->GetTouchPos();
+	if (bPan)
+	{
+		if (pge->GetTouch().bReleased && pge->GetTouch(1).bPressed) return; // Edge case, helps stops the screen from jumping
+
+		if (pge->GetTouch().bHeld && pge->GetTouch(1).bPressed)
+		{
+			fStartDistance = GetDistanceTouchPoints(pge->GetTouchPos(), pge->GetTouchPos(1));
+			fCurrentDistance = fStartDistance;
+			fChangeDistance = 0.0f;
+			fLastDistance = 0.0f;
+			StartPan(vTouch);
+		}
+
+		if (pge->GetTouch().bHeld && pge->GetTouch(1).bHeld) UpdatePan(vTouch);
+		if (pge->GetTouch().bReleased || pge->GetTouch(1).bReleased) EndPan();
+
+
+	}
+
+	if (bZoom)
+	{
+
+		if (pge->GetTouch().bReleased && pge->GetTouch(1).bPressed) return; // Edge case, helps stops the screen from jumping
+
+		if (pge->GetTouch().bHeld && pge->GetTouch(1).bPressed)
+		{
+			fStartDistance = GetDistanceTouchPoints(pge->GetTouchPos(), pge->GetTouchPos(1));
+			fCurrentDistance = fStartDistance;
+			fChangeDistance = 0.0f;
+			fLastDistance = 0.0f;
+		}
+
+		if (pge->GetTouch().bHeld && pge->GetTouch(1).bHeld)
+		{
+			// Get the current distance
+			fCurrentDistance = GetDistanceTouchPoints(pge->GetTouchPos(), pge->GetTouchPos(1));
+
+			// A little edge case fix, stops the screen from jumping
+			if (fStartDistance == 0.0f) fStartDistance = fCurrentDistance;
+
+			// Get the change in distance
+			fChangeDistance = fCurrentDistance - fStartDistance;
+
+			// Check if we have met the min distance, and some time has passed
+			if (std::abs(fChangeDistance) >= fMinTouchDistance)
+			{
+				// Get the center point
+				vCenterPoint = GetCenterPoint(pge->GetTouchPos(), pge->GetTouchPos(1));
+
+				// Now we need to check if we are zooming in or out
+				if (fChangeDistance > fLastDistance)
+				{
+					// Zooming out
+					ZoomAtScreenPos(1.0f + fZoomRate, vCenterPoint);
+
+				}
+				if (fChangeDistance < fLastDistance)
+				{
+					// Zooming in
+					ZoomAtScreenPos(1.0f - fZoomRate, vCenterPoint);
+				}
+
+			}
+
+			fLastDistance = fChangeDistance;
+
+		}
+
+
+
+	}
+}
+```
