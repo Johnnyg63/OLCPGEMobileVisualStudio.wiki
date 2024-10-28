@@ -535,8 +535,107 @@ Therefore, the above will result in a becomes b with a value of 5:
 * **Side Note:**
   * “=” means **becomes** (it does not mean equals)
   * “==” means **equals**
-  * For fun… don’t you just love JavaScript
-    *“===” means **Absolute equals**, everything and the kitchen sink must be the same. 😒
+  * For fun… don’t you just love JavaScript!, “===” means **Absolute equals**, everything and the kitchen sink must be the same. 😒
+
+The same is true for the DrawMergeSprite(). In the above example we are merging 
+![image](https://github.com/user-attachments/assets/4703cd6b-0d83-4520-a368-45368bd7e2e9)
+ into 
+![image](https://github.com/user-attachments/assets/3e8d313a-f11f-410c-b314-8df7b1afbb6f)
+
+
+**Example:**
+
+
+obj a = ![image](https://github.com/user-attachments/assets/a70dbbc4-ce11-44ab-890c-9777c24e7663) ;
+
+obj b = ![image](https://github.com/user-attachments/assets/6e0d2add-ed6d-4901-baa8-4bd45c8da660) ;
+
+
+obj c = a + b;
+
+
+c = ![image](https://github.com/user-attachments/assets/c9dc524c-b567-41f6-a6af-a36d39e2382b) ;
+
+
+Therefore, c **becomes** (![image](https://github.com/user-attachments/assets/a70dbbc4-ce11-44ab-890c-9777c24e7663) + ![image](https://github.com/user-attachments/assets/6e0d2add-ed6d-4901-baa8-4bd45c8da660) ) with a value of ![image](https://github.com/user-attachments/assets/c9dc524c-b567-41f6-a6af-a36d39e2382b)
+
+_**Let’s look at the command.**_
+
+`void PixelGameEngine::DrawMergeSprite_SIMD(const olc::vi2d& vPos, Sprite* pFromSprite, const olc::vi2d& vToSpritePos, Sprite* pToSprite,`
+`Pixel blendPixel, uint32_t scale, olc::Sprite::Flip flip)` executes the very same functionality as `void PixelGameEngine::DrawMergeSprite(const olc::vi2d& vPos, Sprite* pFromSprite, const olc::vi2d& vToSpritePos, Sprite* pToSprite,`
+`Pixel blendPixel, uint32_t scale, olc::Sprite::Flip flip)` except it merges the Sprites using a supported SIMD Instruction set (SSE, AVX, AVX512).
+
+
+Should no SIMD instruction set be supported by the CPU the default `PixelGameEngine::DrawMergeSprite(const olc::vi2d& vPos, Sprite* pFromSprite, const olc::vi2d& vToSpritePos, Sprite* pToSprite, Pixel blendPixel, uint32_t scale, olc::Sprite::Flip flip) is called.`
+
+We merge from one sprite into another. It is important to have the order correct, and as always test your code.
+
+* The `vPos` is the location on the screen where you want to draw the merge Sprite
+* The `pFromSprite` is 
+![image](https://github.com/user-attachments/assets/4ac0c4f5-e1de-442b-bc0a-c47d069d3ac4) and our `pToSprite` is 
+![image](https://github.com/user-attachments/assets/c9a8bb61-0178-4c06-8b34-269340545bc6) . 
+* The `vToSpritePos` is the position within 
+![image](https://github.com/user-attachments/assets/f540ec99-93a2-4953-8846-13aeef544870)
+ (`pToSprite`) where you want to draw 
+![image](https://github.com/user-attachments/assets/921d1737-d929-4482-8b92-d517f60bd3dc)
+ (`pFromSprite`).
+* The `blendPixel` is the blend Pixel. This is the Pixel Colour that is **not to be drawn** from the 
+![image](https://github.com/user-attachments/assets/70f460bb-90ff-4d0f-8081-48b042d219ba)
+ (`pFromSprite`). 
+  * The engine will not draw this pixel but instead take the according pixel from 
+![image](https://github.com/user-attachments/assets/81c6eff7-c47a-45d9-8926-5bf72cd20709)
+ (`pToSprite`) and draw it. 
+  * **Having this blend pixel right is the key to a successful merge.**
+  * **_The good news is it is defaulted to Transparent, so merging PNGs is a breeze._**
+* The `scale` is what scale you what the **Output Sprite** to be 
+![image](https://github.com/user-attachments/assets/13757fc0-e65e-4d29-b7a2-c32eae754595) ![image](https://github.com/user-attachments/assets/57f772c6-9496-4a26-aab9-b04b402ac431) .
+* The `flip` is if you want to flip the **Output Sprite** ![image](https://github.com/user-attachments/assets/44b2d562-3979-4c5c-b0e8-c79cf8c214dd) 
+![image](https://github.com/user-attachments/assets/d30095cd-05a2-4cd6-a72b-0154ac3ef17f)
+
+
+There can be great performance gains by merging your Sprites using SIMD. As with other SIMD instructions it is important to try to keep the **width** of the Sub Sprite in multiples of 4 or 8. i.e. 4, 8, 12, 16, 24, 32, 36…
+
+
+The height does not need to be in multiples of 4 or 8, it can be any figure. It is the width that really matters.
+
+* SSE4/NEON: Draws 4 Pixels at once _**(Primary use in the OLC PGE 2.0 Mobile Engine)**_
+* AVX2: Draws 8 Pixels at once
+* AVX512: Draws 16 Pixels at once
+
+When merging sprites, the engine (currently) will not auto scale your From Sprite to fit correctly within the To Sprite.
+
+
+**Remember** The PGE is not Paint Shop Pro 
+
+![image](https://github.com/user-attachments/assets/42e36e59-fb10-4a51-8cb6-9dd99227df4f)
+
+
+The position of the `pFromSprite` on the `pToSprite` will automatically recalculate the width & height and crop the `pFromSprite` should the sprite be place or partially place outside the bounds of the `pToSprite`.
+
+**Note:** The 
+![image](https://github.com/user-attachments/assets/a9fd44e2-d8df-48cc-a00a-3c23bd08458c)
+ (`pFromSprite`) and the 
+![image](https://github.com/user-attachments/assets/d3e517f0-7984-40a0-abee-1d0d5bcb6c0b)
+ (`pToSprite`) are not affected by the merge, they are not overwritten.
+
+**Overloads**
+```c++
+DrawMergeSprite_SIMD(const olc::vi2d& vPos, Sprite* pFromSprite, const olc::vi2d& vToSpritePos, Sprite* pToSprite, Pixel blendPixel, uint32_t scale, olc::Sprite::Flip flip)
+
+DrawMergeSprite_SIMD(int32_t vPosx, int32_t vPosy, Sprite* pFromSprite, int32_t vToSpritePosx, int32_t vToSpritePosy,Sprite* pToSprite, Pixel blendPixel, uint32_t scale, olc::Sprite::Flip flip)
+
+```
+
+**Usage**
+```c++
+DrawMergeSprite({ 100, 500 }, sprFace1, { 10, 40 }, sprBody3D, olc::BLANK, 1, olc::Sprite::NONE);
+DrawMergeSprite_SIMD({ 300, 500 }, sprFace1, { 10, 40 }, sprBody3D, olc::BLANK, 1, olc::Sprite::NONE);
+
+``
+`
+**Output**
+
+![image](https://github.com/user-attachments/assets/07d70fc5-ff4e-4ffd-94e1-82952bcb91ef)
 
 
 
