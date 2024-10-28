@@ -14,7 +14,9 @@ The Advanced SIMD extension (also known as Neon or "MPE" Media Processing Engine
 
 ***
 **_In short but SIMD and NEON are the same thing but use different syntax_**
-Therefore we use a header file that can reinterpcast our SIMD syntax to neon, this header file is `sse2neon.h`
+
+
+Therefore we use a header file that can `reinterpret_cast` our SIMD syntax to NEON syntax, this header file is `sse2neon.h`
 ***
 
 ## SIMD:
@@ -28,7 +30,177 @@ Javidx9 ([OneLoneCoder.com](https://community.onelonecoder.com/) creator) has an
 
 There are multiple versions of SIMD (see [Later Versions](https://en.wikipedia.org/wiki/Streaming_SIMD_Extensions)) , we are only interested in [SSE4](https://en.wikipedia.org/wiki/SSE4), as this is the instruction sets implemented in the PGE 2.0 Mobile.
 
-**Finally: You do not need to understand how intrinsic functions work, nor understand the code to be able to use the new SIMD instructions sets. it is all build in and hidden away withing the OLC PGE 2.0 Mobile Engine and will automatically apply SIMD against your graphic code. **
+**Finally: You do not need to understand how intrinsic functions work, nor understand the code to be able to use the new SIMD instructions sets. it is all build in and hidden away withing the OLC PGE 2.0 Mobile Engine and will automatically apply SIMD against your graphic commands, such as `olc::DrawSprite`, `olc::DrawLine`, `olc::FillRect` etc.**
+
+**Usage:**
+`olc::FillRect(50,50,50,50, olc::BLUE)` 
+
+Under the hood when the OLC PGE 2.0 Mobile edition engine see's this command it will use an override method to select the SIMD execution for this command. The complier would have already `reinterpret_cast` our SIMD syntax to NEON syntax for ARM/ARM64 processors.
+
+```c++
+/// <summary>
+/// Draws a sprite (SIMD)
+/// </summary>
+/// <param name="x">Position x</param>
+/// <param name="y">Position y</param>
+/// <param name="sprite">Pointer to sprite</param>
+/// <param name="scale">Sprite scale (>=1)</param>
+/// <param name="flip">Sprite Orientation NONE = 0, HORIZ = 1, VERT = 2</param>
+/// <param name="pDrawTarget">Pointer to draw target</param>
+/// <returns>FAIL = 0, OK = 1</returns>
+virtual olc::rcode DrawSprite_SIMD(int32_t x, int32_t y, Sprite* sprite, uint32_t scale = 1, uint8_t flip = olc::Sprite::NONE, olc::Sprite* pDrawTarget = nullptr) = 0;
+
+virtual olc::rcode DrawSprite_SIMD(int32_t x, int32_t y, Sprite* sprite, uint32_t scale, uint8_t flip, olc::Sprite* pDrawTarget) override
+{
+	if (sprite == nullptr) return rcode::FAIL;
+	olc::vi2d vPos = { x, y };
+
+	// Lets check if the sprite all ready exist?
+	olc::vi2d vStartPos = { 0,0 };
+	olc::vi2d vScaleSize = { sprite->width * (int)scale, sprite->height * (int)scale };
+	olc::Decal* dec = (olc::Decal*)sprite->GetStoredSubDecal(vStartPos, vScaleSize, scale, (olc::Sprite::Flip)flip, pDrawTarget);
+	if (dec == nullptr)
+	{
+		//1: Lets flip it (if Store Sub Sprites has a copy it will be returned)
+		olc::Sprite* sprFlipped = sprite->Duplicate((olc::Sprite::Flip)flip);
+
+		//2: Lets scale it (if Store Sub Sprites has a copy it will be returned)
+		olc::Sprite* sprScaled = sprFlipped->Duplicate(scale);
+
+		//3: Store the SubSprite, a Decal will also be created
+		if (!sprite->StoreSubSprite(sprScaled, vStartPos, scale, (olc::Sprite::Flip)flip, pDrawTarget))
+		{
+			// OK the vector is full or sub sprites disabled
+			// We Cannot Store the sub sprite, lets draw it
+			DuplicateMerge_SIMD(vStartPos, pDrawTarget, olc::BLANK, sprScaled);
+			delete sprScaled;
+			delete sprFlipped;
+			return rcode::OK;
+		}
+		else
+		{
+			//4: Get the newly created Decal
+			dec = (olc::Decal*)sprite->GetStoredSubDecal(vStartPos, vScaleSize, scale, (olc::Sprite::Flip)flip, pDrawTarget);
+
+			//5: Clean up
+			delete sprFlipped;
+
+		}
+
+	}
+
+	renderer->ptrPGE->DrawDecal(vPos, dec);
+	return rcode::OK;
+}
+
+// Lets flip it (if Store Sub Sprites has a copy it will be returned)
+// olc::Sprite* sprFlipped = sprPartial->Duplicate((olc::Sprite::Flip)flip);
+
+virtual olc::Sprite* Duplicate_SIMD(olc::Sprite::Flip flip, olc::Sprite* pSource) override
+{
+	if (pSource == nullptr) return nullptr;
+
+	olc::Sprite* spr = nullptr;
+
+	// Some optimisations, if we are not flipping just return a duplicate
+	if ((uint8_t)flip < 1)
+	{
+		spr = pSource->Duplicate();
+		return spr;
+	}
+
+	olc::vi2d vStartPos = { 0, 0 };
+	olc::vi2d vSize = { pSource->width, pSource->height };
+
+	spr = new olc::Sprite(pSource->width, pSource->height);
+
+	int sx = 0;
+	int ex = pSource->width;
+	int nOffSet = ex % 4;
+
+	if (nOffSet > 0)
+	{
+		// we need to work out what is the next muliple of 8 pixels
+		// Example: vSize.x = 270
+		nOffSet = (ex / 4) + 1; // 270 / 4 = 67. + 1 = 68
+		nOffSet = (nOffSet * 4); // 68 * 4 = 272
+		nOffSet = nOffSet - ex; // therefore the offset is 2
+
+	}
+
+	int nVecTarget = 0;
+	float* pTargetVector = (float*)spr->pColData.data();
+	size_t nVecTLen = spr->pColData.size();
+
+	size_t nVecRead = 0; // Start position of read vector
+	size_t nVecRLen = pSource->pColData.size();
+
+	__m128i _sx, _ex, _result, _vecRead;
+
+	_sx = _mm_set1_epi32(sx);
+	_ex = _mm_set1_epi32(ex);
+	_result = _mm_set1_epi32(0xFF); // 0xFF = -1 -> True, 0x00 = 0 -> False;
+
+	if (flip & olc::Sprite::Flip::HORIZ)
+	{
+		nVecRead = nVecRLen;
+		for (int y = 1; y <= pSource->height; y++)
+		{
+			if (y == 0) y = 1;
+			nVecRead = (y * pSource->width) - 4;
+			for (int x = 0; x < ex; x += 4, pTargetVector += 4, nVecRead += -4, nVecTarget += 4)
+			{
+
+				_vecRead = _mm_load_ps((const float*)((olc::Pixel*)pSource->pColData.data() + nVecRead));
+				_mm_storer_ps(pTargetVector, _vecRead);
+
+			}
+
+			pTargetVector -= nOffSet;
+			nVecTarget -= nOffSet;
+
+		}
+
+
+	}
+
+	if (flip & olc::Sprite::Flip::VERT)
+	{
+		nVecRead = nVecRLen;
+		for (int y = pSource->height; y > 0; y--)
+		{
+			if (nVecTarget + 4 > nVecTLen) break;
+			nVecRead = (y * pSource->width) + 0;
+			for (int x = 0; x < ex; x += 4, pTargetVector += 4, nVecRead += 4, nVecTarget += 4)
+			{
+				_vecRead = _mm_load_ps((const float*)((olc::Pixel*)pSource->pColData.data() + nVecRead));
+				_mm_storeu_ps(pTargetVector, _vecRead);
+
+			}
+			pTargetVector -= nOffSet;
+			nVecTarget -= nOffSet;
+
+		}
+
+
+	}
+
+	// There MAY be a few left over sprites we just clear them
+	// This is a little cheat, you could write some very complex code to ensure all left pixels are matched, but this will be very slow.
+	// Therefore we just hide (Aphla) them, at most there could be 1 line of pixels at the top/buttom/top, in most cases it will be a few pixels
+	// The end user cannot see that this 1 line of pixels is missing, it will be so small
+	for (size_t x = nVecTarget; x < (size_t)nVecTLen; x++)
+	{
+		spr->pColData[x] = olc::BLANK;
+
+	}
+
+	return spr;
+
+}
+
+
+```
 
 ***
 _**All the speed none of the headache**_ 
@@ -38,9 +210,11 @@ _**All the speed none of the headache**_
 ## DEMO:
 You can download a Demo of how all the PGE SIMD Instructions set work [here](https://github.com/Johnnyg63/SIMD_DEMO_OLC) .
 
-You can use this demo to learn more on how SIMD for PGE works. The implementation in the OLC PGE 2.0 Mobile is using the same idea but is implemented very differently. 
+You can use this demo to learn more on how SIMD for PGE works. The implementation in the OLC PGE 2.0 Mobile is using the same idea but is implemented differently. 
 
 **Please note I do not own the copyright to the images displayed in the demo and this documents, these images are used for education purposes only, and cannot be copied or redistributed**
+
+
 ![image](https://github.com/user-attachments/assets/f54f163a-6ff0-445f-8f54-c3f987d755c7)
 
 By pressing S you can enabled/disable the SIMD instruction set, compare the frame rate when SIMD is disabled to when it is enabled.
@@ -55,9 +229,17 @@ It is not always the case you will achieve double the frame rate, as in the exam
  
 
 You can also press E to enable/disable Storing of Sub Sprites (this is explained in Section “A Little More Technical”), again compare the frame rate when SIMD is enabled, and Store Sub Sprites are Enabled / Disabled.
-Store Sub Sprites Disabled:
+
+
+**Store Sub Sprites Disabled:**
+
+![image](https://github.com/user-attachments/assets/69bb0ef7-d22c-45f5-955f-8e671f42bd0c)
+
  
 **Store Sub Sprites Enabled:**
+
+![image](https://github.com/user-attachments/assets/e440e763-ca79-4472-893c-65194cf9df29)
+
  
 This demo showcases all the available SIMD options available, such as DrawPartailSprite_SIMD, getting Sprites from a Sprite Sheet, flip and resize options.
 
@@ -76,6 +258,50 @@ Example only (not realistic):
 * However, in a lot of cases it will increase it, but it all depends again on what is been executed in the OnUserUpdate
 
 _The SIMD code is there for you in its lowest form, it is up to your imagination to bring it to life_
+
+***
+## Clear_SIMD
+`void PixelGameEngine::Clear_SIMD(Pixel p) `executes the very same functionality as void `PixelGameEngine::Clear(Pixel p) `
+except it clears the Draw Target Vector using a supported SIMD Instruction set (SSE, AVX, AVX512).
+
+Should no SIMD instruction set be supported by the CPU the default `PixelGameEngine::Clear(Pixel p)` is called.
+
+**Usage:**
+``` c++
+SetDrawTarget(nLayerPlayer);
+Clear_SIMD(olc::BLANK);
+```
+
+***
+## FillCircle_SIMD
+`void PixelGameEngine::FillCircle_SIMD(olc::vi2d pos, int32_t radius, Pixel p)` executes the very same functionality as
+void `PixelGameEngine::FillCircle(const olc::vi2d& pos, int32_t radius, Pixel p)` , except it draws the Circle using a supported SIMD Instruction set (SSE, AVX, AVX512).
+
+
+Should no SIMD instruction set be supported by the CPU the default `PixelGameEngine::FillCircle(const olc::vi2d& pos, int32_t radius, Pixel p)` is called.
+
+
+As it is using SIMD instruction sets it can draw the Circle much faster than using the standard Fill Circle.
+To obtain the maximum speed try to keep your radius in multiples of 4 or 8. i.e. 4, 8, 12, 16, 24, 32, 36… etc. By using this method, the maximum number of pixels will be processed via SIMD, and only a very small (if any) left over pixels will need to be process using the standard method.
+
+
+**Overloads:**
+```c++
+FillCircle_SIMD(olc::vi2d pos, int32_t radius, Pixel p = olc::WHITE);
+FillCircle_SIMD(int32_t x, int32_t y, int32_t radius, Pixel p = olc::WHITE);
+
+```
+
+**Usage:**
+``` c++
+FillCircle_SIMD({ 50, 110 }, 25, olc::GREEN);
+```
+
+**Output:**
+
+![image](https://github.com/user-attachments/assets/f2d29e74-3dc3-482a-a6c7-b97f654e2e74)
+
+***
 
 
 
