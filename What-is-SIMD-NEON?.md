@@ -529,7 +529,7 @@ When merging sprites, it is important to know the layout. In normal method execu
 ``` c++
 int b = 5;
 int a = b;
-``
+```
 Therefore, the above will result in a becomes b with a value of 5:
 
 * **Side Note:**
