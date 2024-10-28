@@ -66,6 +66,77 @@ FillCircle_SIMD(…);
 
 ```
 
+_**And that’s it, job done.**_
+
+### Important Note:
+_There are advance options for SIMD that can be enabled at the sprite level to improve performance. These are explained below in the “A Little More Technical” section._
+
+_One such option is to enable `Store Sub Sprite`, do not use this option with Shadow Casting, unless you have a few GBs of RAM to spare._
+
+
+### "But Johnngy we want it faster..."
+_You would think you would be happy with that, ok yes, let make if faster!!!_
+
+![image](https://github.com/user-attachments/assets/c1ec3f75-861c-4804-ae1a-325a97cba60a)
+
+Ok let’s use the DrawMergeSprite_SIMD:
+
+
+Replace this code in the ShadowCast2D_SIMD project:
+
+
+![image](https://github.com/user-attachments/assets/62b6815f-ea0c-4813-838b-cd650dd00da8)
+
+
+With
+
+
+![image](https://github.com/user-attachments/assets/a17be079-bd76-4920-ae71-582b81d2555d)
+
+
+And run it in release mode.
+
+**ShadowCast2D_SIMD Release with DrawMergeSprite_SIMD (259 Fps)**
+
+![image](https://github.com/user-attachments/assets/f36fe2ff-5465-45ca-90ee-978773014d5d)
+
+
+Have fun playing around with it, there are other ways this can be optimised more.
+
+Change the Int Main:
+
+![image](https://github.com/user-attachments/assets/54758c46-7d47-4edc-8bfc-a8f9416d80c9)
+
+to
+
+![image](https://github.com/user-attachments/assets/5c526506-97b0-4441-ad82-6b1412d91387)
+
+
+**ShadowCast2D_SIMD Release with DrawMergeSprite_SIMD  640*480 (294 Fps)**
+
+![image](https://github.com/user-attachments/assets/9c174485-d3aa-4616-8e04-01ec957a3488)
+
+Now change int main on both projects to:
+
+![image](https://github.com/user-attachments/assets/7dfccc46-9c5e-443a-b306-604b1bb911aa)
+
+
+**ShadowCast2D Release 1280*960 (8 Fps)**
+
+![image](https://github.com/user-attachments/assets/4a27b602-a152-4687-829b-1cc462d6c824)
+
+
+ShadowCast2D_SIMD Release 1280*960 (92 Fps)
+
+![image](https://github.com/user-attachments/assets/4a7d000e-925d-4f29-b9e6-4ee477f6e1a1)
+
+As stated earlier, SIMD does not always increase the speed of your application, it is more likely to stabilize your frame rate. In the example above we see the frame rate drop from 123 Fps to 8 Fps for the ShadowCast2D, while SIMD dropped from a whopping 259Fps to 92Fps. You have still 60Fps to play with before user experience is impacted.
+
+Also remember this is Shadow Casting! 
+
+Shadow Casting places your application under tremendous pressure, remember the days when you could disable “Shadows” on your game to improve speed? Well, these days this option is still there, it just it is automatic now 😊
+
+
 
 
 
