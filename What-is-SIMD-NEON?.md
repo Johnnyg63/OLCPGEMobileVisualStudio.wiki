@@ -37,6 +37,9 @@ There are multiple versions of SIMD (see [Later Versions](https://en.wikipedia.o
 
 Under the hood when the OLC PGE 2.0 Mobile edition engine see's this command it will use an override method to select the SIMD execution for this command. The complier would have already `reinterpret_cast` our SIMD syntax to NEON syntax for ARM/ARM64 processors.
 
+### Example: What happens when `olc::DrawSprite(..)` with FLIP is executed:
+The OLC PGE 2.0 Mobile engine will override `olc::DrawSprite(...)` and execute `olc::DrawSprite_SIMD(...)`
+
 ```c++
 /// <summary>
 /// Draws a sprite (SIMD)
