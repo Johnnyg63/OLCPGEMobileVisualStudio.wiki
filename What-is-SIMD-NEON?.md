@@ -364,3 +364,78 @@ FillTriangle_SIMD({ 50, 235 }, { 25, 285 }, { 75, 285 }, olc::YELLOW);
 
 ***
 
+### DrawSprite_SIMD:
+
+`PixelGameEngine::DrawSprite_SIMD(const olc::vi2d& pos, Sprite* sprite, uint32_t scale, uint8_t flip) ` executes the very same functionality as 
+`PixelGameEngine::DrawSprite(const olc::vi2d& pos, Sprite* sprite, uint32_t scale, uint8_t flip) ` except it draws the Sprite using a supported SIMD Instruction set (SSE, AVX, AVX512).
+
+
+Should no SIMD instruction set be supported by the CPU the default `PixelGameEngine::DrawSprite(const olc::vi2d& pos, Sprite* sprite, uint32_t scale, uint8_t flip) `is called.
+
+There can be great performance gains by drawing your Sprites using SIMD. As with other SIMD instructions it is important to try to keep the **width** of the Sprite in multiples of 4 or 8. i.e. 4, 8, 12, 16, 24, 32, 36…
+The height does not need to be in multiples of 4 or 8, it can be any figure. It is the width that really matters.
+
+
+SIMD will draw the width pixels in some multiple of X, in one execution for example:
+* SSE4 / NEON: Draws 4 Pixels at once **_(This is primary used in the OLC PGE 2.0 Mobile Edition)_**
+* AVX2: Draws 8 Pixels at once
+* AVX512: Draws 16 Pixels at once
+
+
+The position of the Sprite on the Draw Target will automatically recalculate the width & height of the Sprite should the sprite be place or partially place outside the bounds of the Draw Target.
+
+
+**Overloads**
+```c++
+DrawSprite_SIMD(const olc::vi2d& pos, Sprite* sprite, uint32_t scale = 1, uint8_t flip = olc::Sprite::NONE);
+DrawSprite_SIMD(int32_t x, int32_t y, Sprite* sprite, uint32_t scale = 1, uint8_t flip = olc::Sprite::NONE);
+
+```
+
+**Usage**
+```c++
+DrawSprite_SIMD({ 100, 50 }, sprMrIcey, 1, olc::Sprite::NONE);
+```
+**Output**
+
+
+![image](https://github.com/user-attachments/assets/30d211bf-c3d8-4cf8-9532-d2624680e6c2)
+
+```c++
+DrawSprite_SIMD({ 400, 50 }, sprMrIcey, 2, olc::Sprite::NONE);
+```
+**Output**
+
+
+![image](https://github.com/user-attachments/assets/317a3fe6-fd32-4d14-93ed-5460442fb189)
+
+
+```c++
+DrawSprite_SIMD(100, 200, sprMrIcey, 1, olc::Sprite::HORIZ);
+```
+**Output**
+
+
+![image](https://github.com/user-attachments/assets/0f079342-0474-4f40-b664-8c1c3bda3ddb)
+
+
+**Usage**
+```c++
+DrawSprite_SIMD({ 400, 400 }, sprMrIcey, 2, olc::Sprite::HORIZ);
+```
+**Output**
+
+![image](https://github.com/user-attachments/assets/9ea0a51d-bbf9-424e-b37b-bb4c1b050db6)
+
+
+```c++
+DrawSprite_SIMD(100, 350, sprMrIcey, 1, olc::Sprite::VERT);
+```
+**Output**
+
+
+![image](https://github.com/user-attachments/assets/8db474a5-dfe0-476a-8813-4534eb796902)
+
+***
+
+## 
