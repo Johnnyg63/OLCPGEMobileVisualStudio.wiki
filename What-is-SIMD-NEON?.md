@@ -631,8 +631,7 @@ DrawMergeSprite_SIMD(int32_t vPosx, int32_t vPosy, Sprite* pFromSprite, int32_t 
 DrawMergeSprite({ 100, 500 }, sprFace1, { 10, 40 }, sprBody3D, olc::BLANK, 1, olc::Sprite::NONE);
 DrawMergeSprite_SIMD({ 300, 500 }, sprFace1, { 10, 40 }, sprBody3D, olc::BLANK, 1, olc::Sprite::NONE);
 
-``
-`
+```
 **Output**
 
 ![image](https://github.com/user-attachments/assets/07d70fc5-ff4e-4ffd-94e1-82952bcb91ef)
