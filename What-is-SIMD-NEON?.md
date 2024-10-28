@@ -438,4 +438,106 @@ DrawSprite_SIMD(100, 350, sprMrIcey, 1, olc::Sprite::VERT);
 
 ***
 
-## 
+### DrawPartialSprite_SIMD:
+`PixelGameEngine::DrawPartialSprite_SIMD(const olc::vi2d& pos, Sprite* sprite, const olc::vi2d& sourcepos, const olc::vi2d& size, uint32_t scale, uint8_t flip) ` executes the very same functionality as `PixelGameEngine::DrawPartialSprite(const olc::vi2d& pos, Sprite* sprite, const olc::vi2d& sourcepos, const olc::vi2d& size, uint32_t scale, uint8_t flip)` except it draws the Sprite using a supported SIMD Instruction set (SSE, AVX, AVX512).
+
+
+Should no SIMD instruction set be supported by the CPU the default `PixelGameEngine::DrawPartialSprite(const olc::vi2d& pos, Sprite* sprite, const olc::vi2d& sourcepos, const olc::vi2d& size, uint32_t scale, uint8_t flip)` is called.
+
+There can be great performance gains by drawing your Sprites using SIMD. As with other SIMD instructions it is important to try to keep the **width** of the Sprite in multiples of 4 or 8. i.e. 4, 8, 12, 16, 24, 32, 36…
+The height does not need to be in multiples of 4 or 8, it can be any figure. It is the width that really matters.
+
+
+SIMD will draw the width pixels in some multiple of X, in one execution for example:
+* SSE4 / NEON: Draws 4 Pixels at once **_(This is primary used in the OLC PGE 2.0 Mobile Edition)_**
+* AVX2: Draws 8 Pixels at once
+* AVX512: Draws 16 Pixels at once
+
+
+The position of the Sprite on the Draw Target will automatically recalculate the width & height of the Sprite should the sprite be place or partially place outside the bounds of the Draw Target.
+
+Using DrawPartialSprite_SIMD with Sprite Sheets and Store Sub Sprites (see section <TODO> Add link _“A Little More Technical”_) enabled can greatly improve the speed of your game. 
+
+**Overloads**
+```c++
+DrawPartialSprite_SIMD(const olc::vi2d& pos, Sprite* sprite, const olc::vi2d& sourcepos, const olc::vi2d& size, uint32_t scale = 1, uint8_t flip = olc::Sprite::NONE);
+
+DrawPartialSprite_SIMD(int32_t x, int32_t y, Sprite* sprite, int32_t ox, int32_t oy, int32_t w, int32_t h, uint32_t scale = 1, uint8_t flip = olc::Sprite::NONE);
+```
+
+**Usage**
+```c++
+DrawPartialSprite_SIMD({ 300, 60 }, sprMrIcey, { 50, 50 }, { 80,80 }, 1, olc::Sprite::NONE);
+```
+**Output**
+
+![image](https://github.com/user-attachments/assets/8e998da3-965f-45e3-a49e-9d19e03ef7a1)
+
+```c++
+DrawPartialSprite_SIMD({ 300, 200 }, sprMrIcey, { 50, 50 }, { 80,80 }, 2, olc::Sprite::HORIZ);
+```
+**Output**
+
+![image](https://github.com/user-attachments/assets/cd8c3b3d-5560-4eb2-bc1d-927084630c34)
+
+
+**Sprite Sheet Usage:**
+
+![image](https://github.com/user-attachments/assets/10500579-0443-45b0-a78e-d44cb860b649)
+
+
+```c++
+DrawPartialSprite_SIMD({ 700, 100 }, sprSpriteSheet, { 0, 0 }, { 150,150 }, 1, olc::Sprite::NONE);
+```
+**Output**
+
+![image](https://github.com/user-attachments/assets/f2d056ac-09e4-49b2-8192-9af90dbeec58)
+
+```c++
+DrawPartialSprite_SIMD({ 850, 100 }, sprSpriteSheet, { 150, 0 }, { 100,150 }, 1, olc::Sprite::HORIZ);
+```
+**Output**
+
+![image](https://github.com/user-attachments/assets/2b2b259f-566d-450c-9007-a8f6c17e80c6)
+
+```c++
+DrawPartialSprite_SIMD({ 950, 120 }, sprSpriteSheet, { 250, 0 }, { 100,150 }, 1, olc::Sprite::VERT);
+```
+**Output**
+
+![image](https://github.com/user-attachments/assets/2a3336ca-a4e2-46a8-bc53-f64a257ddb94)
+
+
+***
+
+## DrawMergeSprite_SIMD:
+The DrawMergeSprite() and DrawMergSpite_SIMD() are two new methods introduced in the OLC PGE 2.0 Mobile Engine.
+
+
+As before both methods do the exact same thing, except one use SIMD instructions sets.
+
+
+The Draw Merge Sprite simply merges one sprite into another.
+
+**Example:**
+
+![image](https://github.com/user-attachments/assets/8a935b7a-86bd-4df4-a496-56390344a407)
+
+When merging sprites, it is important to know the layout. In normal method executions “what is on the left **becomes** what is on the right” 
+
+**Example:**
+``` c++
+int b = 5;
+int a = b;
+``
+Therefore, the above will result in a becomes b with a value of 5:
+
+* **Side Note:**
+  * “=” means **becomes** (it does not mean equals)
+  * “==” means **equals**
+  * For fun… don’t you just love JavaScript
+    *“===” means **Absolute equals**, everything and the kitchen sink must be the same. 😒
+
+
+
+
