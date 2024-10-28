@@ -306,5 +306,61 @@ FillCircle_SIMD({ 50, 110 }, 25, olc::GREEN);
 
 ***
 
+## FillRect_SIMD:
+void `PixelGameEngine::FillRect_SIMD(const olc::vi2d& pos, const olc::vi2d& size, Pixel p)` executes the very same functionality as 
+void `PixelGameEngine::FillRect(const olc::vi2d& pos, const olc::vi2d& size, Pixel p) ` except it draws the Rectangle using a supported SIMD Instruction set (SSE, AVX, AVX512).
 
+
+Should no SIMD instruction set be supported by the CPU the default `PixelGameEngine::FillCircle(const olc::vi2d& pos, int32_t radius, Pixel p)`  is called.
+
+
+As it is using SIMD instruction sets it can draw the Rectangle much faster than using the standard Fill Rectangle.
+To obtain the maximum speed try to keep your width in multiples of 4 or 8. i.e. 4, 8, 12, 16, 24, 32, 36… etc. By using this method, the maximum number of pixels will be processed via SIMD, and only a very small (if any) left over pixels will need to be process using the standard method.
+
+**Overloads**
+```c++
+FillRect_SIMD(const olc::vi2d& pos, const olc::vi2d& size, Pixel p = olc::WHITE);
+FillRect_SIMD(int32_t x, int32_t y, int32_t w, int32_t h, Pixel p = olc::WHITE);
+
+```
+
+**Usage**
+``` c++
+FillRect_SIMD({ 25, 160 }, { 50, 50 }, olc::RED);
+```
+
+**Output:**
+
+![image](https://github.com/user-attachments/assets/c54e7d1a-cad0-4cf5-b4da-f7e1aa067595)
+
+
+***
+## FillTriangle_SIMD:
+`void PixelGameEngine::FillTriangle_SIMD(const olc::vi2d& pos1, const olc::vi2d& pos2, const olc::vi2d& pos3, Pixel p)` executes the very same functionality as `void PixelGameEngine::FillTriangle(const olc::vi2d& pos1, const olc::vi2d& pos2, const olc::vi2d& pos3, Pixel p)` except it draws the Triangle using a supported SIMD Instruction set (SSE, AVX, AVX512).
+
+
+Should no SIMD instruction set be supported by the CPU the default  `void PixelGameEngine::FillTriangle(const olc::vi2d& pos1, const olc::vi2d& pos2, const olc::vi2d& pos3, Pixel p)`  is called.
+
+
+As it is using SIMD instruction sets it can draw the Triangle much faster than using the standard Fill Triangle.
+
+**Overloads""
+```c++
+FillTriangle_SIMD(const olc::vi2d& pos1, const olc::vi2d& pos2, const olc::vi2d& pos3, Pixel p = olc::WHITE);
+
+FillTriangle_SIMD(int32_t x1, int32_t y1, int32_t x2, int32_t y2, int32_t x3, int32_t y3, Pixel p = olc::WHITE);
+
+```
+
+**Usage**
+```c++
+FillTriangle_SIMD({ 50, 235 }, { 25, 285 }, { 75, 285 }, olc::YELLOW);
+```
+
+**Output**
+
+![image](https://github.com/user-attachments/assets/65ff7640-c3e3-44a4-aa8c-0f8d459ccfb7)
+
+
+***
 
